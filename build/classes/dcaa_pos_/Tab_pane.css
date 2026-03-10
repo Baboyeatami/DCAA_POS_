@@ -7,23 +7,78 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
     Author     : Jamie Eduardo Rosal <Jamiewertalmighty@gmail.com>
 */
 
-.tab .tab-label {
-    -fx-skin: "com.sun.javafx.scene.control.skin.LabelSkin";
+.tab-pane {
     -fx-background-color: transparent;
+    -fx-tab-min-height: 42px;
+}
+
+.tab-pane .tab-header-area {
+    -fx-padding: 12 12 0 12;
+}
+
+.tab-pane .headers-region {
+    -fx-background-color: transparent;
+}
+
+.tab-pane .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+.tab {
+    -fx-background-color: rgba(255, 255, 255, 0.78);
+    -fx-background-radius: 14 14 0 0;
+    -fx-padding: 10 18 10 18;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.tab:selected {
+    -fx-background-color: linear-gradient(to bottom, #1f69b2, #2b80ce);
+}
+
+.tab .tab-label {
     -fx-alignment: CENTER;
-    -fx-text-fill: -fx-text-base-color;
-    -fx-font-size: 20px; /* all the same except this newly added one */
-}
-.grid{
-
-    -fx-padding: 7px;
-}
-.tab{
-    -fx-padding: 15px;
-    -fx-alignment: CENTER;
-
+    -fx-text-fill: #284867;
+    -fx-font-size: 15px;
+    -fx-font-family: "Segoe UI Semibold";
 }
 
+.tab:selected .tab-label {
+    -fx-text-fill: white;
+}
 
+.tab-pane .tab-content-area {
+    -fx-background-color: rgba(255, 255, 255, 0.76);
+    -fx-background-radius: 0 18 18 18;
+    -fx-padding: 8;
+}
+
+.grid {
+    -fx-padding: 10px;
+    -fx-hgap: 10px;
+    -fx-vgap: 10px;
+    -fx-background-color: transparent;
+}
+
+.grid .button {
+    -fx-background-color: linear-gradient(to bottom right, #ffffff, #edf4fb);
+    -fx-background-radius: 18;
+    -fx-border-color: #d4e0ec;
+    -fx-border-radius: 18;
+    -fx-border-width: 1;
+    -fx-text-fill: #173553;
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+}
+
+.grid .button:hover {
+    -fx-background-color: linear-gradient(to bottom right, #ffffff, #e4eef9);
+    -fx-border-color: #adc5dc;
+}
+
+.grid .button:pressed {
+    -fx-background-color: linear-gradient(to bottom right, #eaf2fb, #dde9f6);
+}
 
 

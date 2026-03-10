@@ -6,7 +6,52 @@ Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to ed
     Created on : 08 23, 23, 3:06:34 PM
     Author     : Jamie Eduardo Rosal <Jamiewertalmighty@gmail.com>
 */
-/* styles.css */
-.table-column {
-    -fx-font-size: 16px; /* Set your desired font size */
+.table-view {
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+    -fx-background-radius: 16;
+    -fx-border-color: rgba(255, 255, 255, 0.16);
+    -fx-border-radius: 16;
+    -fx-padding: 6;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: rgba(255, 255, 255, 0.10);
+    -fx-background-radius: 12 12 0 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-family: "Segoe UI Semibold";
+}
+
+.table-view .virtual-flow .clipped-container .sheet {
+    -fx-background-color: transparent;
+}
+
+.table-row-cell {
+    -fx-background-color: rgba(255, 255, 255, 0.94);
+    -fx-background-insets: 0, 0 0 1 0;
+    -fx-text-background-color: #173553;
+    -fx-cell-size: 38px;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #f3f8fd;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #cfe2f5;
+}
+
+.table-cell {
+    -fx-border-color: transparent;
+    -fx-font-size: 14px;
+    -fx-font-family: "Segoe UI";
 }
