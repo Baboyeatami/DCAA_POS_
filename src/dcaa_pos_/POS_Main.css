@@ -1,0 +1,172 @@
+.pos-root {
+    -fx-background-color:
+        radial-gradient(center 12% 10%, radius 85%, rgba(255,255,255,0.32), transparent 42%),
+        linear-gradient(to bottom right, #edf4fb, #dfeaf5 55%, #d4e1ef);
+}
+
+.pos-menu-bar {
+    -fx-background-color: linear-gradient(to right, #0d2a48, #143d68);
+    -fx-padding: 6 10 6 10;
+}
+
+.pos-menu-bar .label {
+    -fx-text-fill: white;
+    -fx-font-family: "Segoe UI Semibold";
+}
+
+.pos-split-pane {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.pos-split-pane > .split-pane-divider {
+    -fx-background-color: transparent;
+    -fx-padding: 0 2 0 2;
+}
+
+.workspace-shell,
+.checkout-shell {
+    -fx-background-color: transparent;
+}
+
+.control-panel,
+.student-panel,
+.catalog-panel,
+.status-bar {
+    -fx-background-color: rgba(255, 255, 255, 0.80);
+    -fx-background-radius: 20;
+    -fx-effect: dropshadow(gaussian, rgba(24, 45, 76, 0.12), 18, 0.18, 0, 6);
+}
+
+.control-panel {
+    -fx-padding: 14 16 14 16;
+}
+
+.student-panel {
+    -fx-padding: 10 12 10 12;
+}
+
+.catalog-panel {
+    -fx-padding: 0;
+}
+
+.summary-panel {
+    -fx-background-color: linear-gradient(to bottom right, #0f3359, #144a7c 58%, #1b5e98);
+    -fx-background-radius: 24;
+    -fx-effect: dropshadow(gaussian, rgba(17, 39, 67, 0.22), 24, 0.16, 0, 8);
+}
+
+.summary-title {
+    -fx-text-fill: rgba(255, 255, 255, 0.86);
+}
+
+.summary-subtitle {
+    -fx-text-fill: rgba(255, 255, 255, 0.78);
+}
+
+.grand-total-value {
+    -fx-text-fill: #88f3a2;
+}
+
+.summary-field-label {
+    -fx-text-fill: #8df0ab;
+}
+
+.change-value {
+    -fx-text-fill: white;
+}
+
+.field-title {
+    -fx-text-fill: #153454;
+}
+
+.field-caption,
+.or-number-label,
+.student-label {
+    -fx-text-fill: #5b7189;
+    -fx-font-family: "Segoe UI Semibold";
+}
+
+.student-credit-label {
+    -fx-text-fill: #173e63;
+    -fx-font-family: "Segoe UI Bold";
+}
+
+.selected-item-label {
+    -fx-background-color: linear-gradient(to bottom right, #ffffff, #f2f7fc);
+    -fx-background-radius: 16;
+    -fx-border-color: #cfddec;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-text-fill: #143352;
+}
+
+.pos-input {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #cedbe8;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-text-fill: #14324f;
+    -fx-prompt-text-fill: #89a0b5;
+    -fx-padding: 0 14 0 14;
+}
+
+.pos-input:focused {
+    -fx-border-color: #2e73b7;
+    -fx-effect: dropshadow(gaussian, rgba(46, 115, 183, 0.16), 12, 0.18, 0, 4);
+}
+
+.quantity-input {
+    -fx-font-size: 26px;
+}
+
+.cash-input {
+    -fx-font-size: 24px;
+}
+
+.student-input {
+    -fx-font-size: 14px;
+}
+
+.pos-action-button {
+    -fx-background-radius: 14;
+    -fx-font-family: "Segoe UI Bold";
+    -fx-text-fill: white;
+    -fx-cursor: hand;
+}
+
+.primary-button {
+    -fx-background-color: linear-gradient(to right, #1f65af, #2e83d1);
+}
+
+.primary-button:hover {
+    -fx-background-color: linear-gradient(to right, #1b5a9c, #2874bc);
+}
+
+.secondary-button {
+    -fx-background-color: linear-gradient(to right, #64748b, #7a8da7);
+}
+
+.secondary-button:hover {
+    -fx-background-color: linear-gradient(to right, #58677c, #6d8198);
+}
+
+.status-bar {
+    -fx-padding: 6 14 6 14;
+}
+
+.mode-label {
+    -fx-text-fill: #c13d3d;
+}
+
+.sales-label {
+    -fx-text-fill: #47617c;
+}
+
+.profile-label {
+    -fx-text-fill: #2b7f3b;
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 13px;
+}

@@ -34,7 +34,7 @@ public class DBConnection {
                 Logger.getLogger(DBConnection.class.getName()).log(Level.SEVERE, null, ex);
                 System.out.println("Class not found");
             }
-            Myconnection = DriverManager.getConnection("jdbc:mysql://" + IpAddress + ":3306/dcaa_pos?serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false", "root", "root");
+            Myconnection = DriverManager.getConnection("jdbc:mysql://" + IpAddress + ":3306/dcaa_pos?serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false", "root", "rootroot");
             //System.out.println(IpAddress + " ip read on init");
             // System.out.println("\"jdbc:mysql://" + IpAddress + ":3306/dcaa_databse?allowPublicKeyRetrieval=true&useSSL=false\", \"root\", \"root\"");
         } catch (SQLException e) {

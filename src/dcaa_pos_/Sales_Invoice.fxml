@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import java.net.URL?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ButtonBar?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
@@ -9,64 +9,70 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane id="AnchorPane" prefHeight="641.0" prefWidth="1022.0" xmlns="http://javafx.com/javafx/16" xmlns:fx="http://javafx.com/fxml/1" fx:controller="dcaa_pos_.Sales_InvoiceController">
+<AnchorPane id="AnchorPane" prefHeight="641.0" prefWidth="1022.0" styleClass="invoice-root" xmlns="http://javafx.com/javafx/16" xmlns:fx="http://javafx.com/fxml/1" fx:controller="dcaa_pos_.Sales_InvoiceController">
+   <stylesheets>
+      <URL value="@Sales_Invoice.css" />
+   </stylesheets>
    <children>
-      <AnchorPane layoutX="13.0" layoutY="5.0" prefHeight="624.0" prefWidth="940.0">
+      <AnchorPane prefHeight="609.0" prefWidth="990.0" styleClass="invoice-shell" AnchorPane.bottomAnchor="16.0" AnchorPane.leftAnchor="16.0" AnchorPane.rightAnchor="16.0" AnchorPane.topAnchor="16.0">
          <children>
-            <TableView fx:id="table" layoutX="10.0" layoutY="93.0" prefHeight="427.0" prefWidth="989.0">
-              <columns>
-                <TableColumn fx:id="Item_name" prefWidth="125.0" text="Item Name" />
-                <TableColumn fx:id="Quantity" prefWidth="117.0" text="Quantity" />
-                  <TableColumn fx:id="Price" prefWidth="118.0" text="Price" />
-                  <TableColumn fx:id="SubTotal" prefWidth="144.0" text="Sub Total" />
-                  <TableColumn fx:id="Or_number" prefWidth="158.0" text="Or Number" />
-                  <TableColumn fx:id="Student_id" prefWidth="153.0" text="NFC No." />
-                  <TableColumn fx:id="date" prefWidth="173.0" text="Date (YYYY-MM-DD: Hrs)" />
-              </columns>
-            </TableView>
-            <ButtonBar layoutX="11.0" layoutY="550.0" prefHeight="74.0" prefWidth="989.0">
-              <buttons>
-                <Button fx:id="refresh" maxHeight="-Infinity" maxWidth="-Infinity" minWidth="73.0" mnemonicParsing="false" onAction="#Refresh" prefHeight="52.0" prefWidth="70.0" text="Refresh" />
-                  <Button fx:id="LoadData" layoutX="666.0" layoutY="35.0" maxHeight="-Infinity" maxWidth="-Infinity" minWidth="73.0" mnemonicParsing="false" onAction="#Load_Data_day" prefHeight="51.0" prefWidth="256.0" text="Load Data" />
-                  <Button fx:id="Btn_close" layoutX="539.0" layoutY="22.0" maxHeight="-Infinity" maxWidth="-Infinity" minWidth="73.0" mnemonicParsing="false" onAction="#Close_Sales_invoice" prefHeight="52.0" prefWidth="70.0" text="Close" />
-              </buttons>
-            </ButtonBar>
-            <Label layoutX="21.0" layoutY="55.0" text="Search By:">
-               <font>
-                  <Font size="15.0" />
-               </font></Label>
-            <ComboBox fx:id="combo" layoutX="100.0" layoutY="53.0" prefHeight="25.0" prefWidth="123.0" promptText="Select Options" />
-            <TextField fx:id="search" layoutX="228.0" layoutY="51.0" onAction="#LoadSerachDAta" prefHeight="32.0" prefWidth="225.0" />
-            <Pane layoutX="693.0" layoutY="17.0" prefHeight="69.0" prefWidth="293.0">
+            <AnchorPane prefHeight="88.0" prefWidth="958.0" styleClass="invoice-topbar" AnchorPane.leftAnchor="16.0" AnchorPane.rightAnchor="16.0" AnchorPane.topAnchor="16.0">
                <children>
-                  <DatePicker fx:id="datetime" layoutX="154.0" layoutY="28.0" prefHeight="31.0" prefWidth="127.0" />
-                  <Label layoutX="154.0" layoutY="10.0" prefHeight="17.0" prefWidth="89.0" text="To">
+                  <Label layoutX="20.0" layoutY="18.0" styleClass="invoice-eyebrow" text="REPORTING MODULE" />
+                  <Label layoutX="20.0" layoutY="34.0" styleClass="invoice-title" text="Sales Invoice">
                      <font>
-                        <Font name="System Bold" size="15.0" />
+                        <Font name="Segoe UI Bold" size="28.0" />
                      </font>
                   </Label>
-                  <DatePicker fx:id="datetime1" layoutY="27.0" prefHeight="31.0" prefWidth="127.0" />
-                  <Label layoutY="9.0" prefHeight="17.0" prefWidth="89.0" text="From">
-                     <font>
-                        <Font name="System Bold" size="15.0" />
-                     </font>
-                  </Label>
+                  <Label layoutX="20.0" layoutY="64.0" prefWidth="500.0" styleClass="invoice-subtitle" text="Review transactions, filter invoice history, and inspect daily revenue quickly." />
+                  <AnchorPane prefHeight="56.0" prefWidth="224.0" styleClass="date-hint-card" AnchorPane.rightAnchor="18.0" AnchorPane.topAnchor="16.0">
+                     <children>
+                        <Label layoutX="16.0" layoutY="11.0" styleClass="date-hint-label" text="Date range format" />
+                        <Label layoutX="16.0" layoutY="28.0" styleClass="date-hint-value" text="MM/DD/YYYY" />
+                     </children>
+                  </AnchorPane>
                </children>
-            </Pane>
-            <Label layoutX="14.0" layoutY="6.0" text="Sales Invoice">
-               <font>
-                  <Font name="System Bold" size="21.0" />
-               </font>
-            </Label>
-            <Label fx:id="subtotal" layoutX="11.0" layoutY="520.0" prefHeight="32.0" prefWidth="519.0" text="Sub Total:" textFill="#f20d0d">
-               <font>
-                  <Font size="22.0" />
-               </font>
-            </Label>
-            <Label layoutX="693.0" layoutY="-2.0" prefHeight="39.0" prefWidth="188.0" text="Date Format: MM/DD/YYYY" />
+            </AnchorPane>
+            <AnchorPane prefHeight="104.0" prefWidth="958.0" styleClass="filter-card" AnchorPane.leftAnchor="16.0" AnchorPane.rightAnchor="16.0" AnchorPane.topAnchor="120.0">
+               <children>
+                  <Label layoutX="18.0" layoutY="18.0" styleClass="filter-label" text="Search By" />
+                  <ComboBox fx:id="combo" layoutX="18.0" layoutY="42.0" prefHeight="40.0" prefWidth="170.0" promptText="Select option" styleClass="filter-combo" />
+                  <Label layoutX="206.0" layoutY="18.0" styleClass="filter-label" text="Keyword" />
+                  <TextField fx:id="search" layoutX="206.0" layoutY="42.0" onAction="#LoadSerachDAta" prefHeight="40.0" prefWidth="260.0" promptText="Search invoice records" styleClass="filter-input" />
+                  <Label layoutX="496.0" layoutY="18.0" styleClass="filter-label" text="From" />
+                  <DatePicker fx:id="datetime1" layoutX="496.0" layoutY="42.0" prefHeight="40.0" prefWidth="170.0" styleClass="filter-date" />
+                  <Label layoutX="684.0" layoutY="18.0" styleClass="filter-label" text="To" />
+                  <DatePicker fx:id="datetime" layoutX="684.0" layoutY="42.0" prefHeight="40.0" prefWidth="170.0" styleClass="filter-date" />
+                  <Button fx:id="LoadData" layoutX="872.0" layoutY="42.0" mnemonicParsing="false" onAction="#Load_Data_day" prefHeight="40.0" prefWidth="68.0" styleClass="ghost-button" text="Apply" />
+               </children>
+            </AnchorPane>
+            <AnchorPane prefHeight="364.0" prefWidth="958.0" styleClass="table-card" AnchorPane.leftAnchor="16.0" AnchorPane.rightAnchor="16.0" AnchorPane.topAnchor="240.0">
+               <children>
+                  <Label layoutX="18.0" layoutY="14.0" styleClass="section-title" text="Invoice History" />
+                  <Label layoutX="18.0" layoutY="38.0" prefWidth="420.0" styleClass="section-copy" text="Transactions are sorted by most recent date to help with daily reconciliation." />
+                  <TableView fx:id="table" layoutX="18.0" layoutY="74.0" prefHeight="272.0" prefWidth="922.0" styleClass="invoice-table" tableMenuButtonVisible="false" AnchorPane.bottomAnchor="18.0" AnchorPane.leftAnchor="18.0" AnchorPane.rightAnchor="18.0" AnchorPane.topAnchor="74.0">
+                     <columns>
+                        <TableColumn fx:id="Item_name" prefWidth="180.0" text="Item Name" />
+                        <TableColumn fx:id="Quantity" prefWidth="82.0" text="Qty" />
+                        <TableColumn fx:id="Price" prefWidth="96.0" text="Price" />
+                        <TableColumn fx:id="SubTotal" prefWidth="118.0" text="Sub Total" />
+                        <TableColumn fx:id="Or_number" prefWidth="112.0" text="OR Number" />
+                        <TableColumn fx:id="Student_id" prefWidth="122.0" text="NFC No." />
+                        <TableColumn fx:id="date" prefWidth="212.0" text="Date / Time" />
+                     </columns>
+                  </TableView>
+               </children>
+            </AnchorPane>
+            <AnchorPane prefHeight="96.0" prefWidth="958.0" styleClass="footer-card" AnchorPane.bottomAnchor="16.0" AnchorPane.leftAnchor="16.0" AnchorPane.rightAnchor="16.0">
+               <children>
+                  <Label layoutX="18.0" layoutY="18.0" styleClass="subtotal-caption" text="Revenue Snapshot" />
+                  <Label fx:id="subtotal" layoutX="18.0" layoutY="40.0" prefHeight="32.0" prefWidth="430.0" styleClass="subtotal-value" text="Sub Total:" />
+                  <Button fx:id="refresh" layoutX="664.0" layoutY="26.0" mnemonicParsing="false" onAction="#Refresh" prefHeight="42.0" prefWidth="110.0" styleClass="ghost-button" text="Refresh" />
+                  <Button fx:id="Btn_close" layoutX="786.0" layoutY="26.0" mnemonicParsing="false" onAction="#Close_Sales_invoice" prefHeight="42.0" prefWidth="154.0" styleClass="primary-button" text="Close Module" />
+               </children>
+            </AnchorPane>
          </children>
       </AnchorPane>
    </children>

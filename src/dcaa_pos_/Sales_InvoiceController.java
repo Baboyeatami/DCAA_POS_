@@ -25,10 +25,12 @@ import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -89,10 +91,42 @@ public class Sales_InvoiceController implements Initializable {
         Student_id.setCellValueFactory(new PropertyValueFactory<>("StudentID"));
         SubTotal.setCellValueFactory(new PropertyValueFactory<>("SubTotal"));
         date.setCellValueFactory(new PropertyValueFactory<>("date"));
+        configureTable();
         loaddata();
         loadcombo_data();
 
         // TODO
+    }
+
+    private void configureTable() {
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+        table.setPlaceholder(new Label("No invoice records found for the current filters."));
+
+        centerColumn(Quantity);
+        rightAlignColumn(Price);
+        rightAlignColumn(SubTotal);
+        centerColumn(Or_number);
+        centerColumn(Student_id);
+        centerColumn(date);
+    }
+
+    private void centerColumn(TableColumn<Sales_Invoice_data_model, String> column) {
+        column.setCellFactory(tc -> createAlignedCell(Pos.CENTER));
+    }
+
+    private void rightAlignColumn(TableColumn<Sales_Invoice_data_model, String> column) {
+        column.setCellFactory(tc -> createAlignedCell(Pos.CENTER_RIGHT));
+    }
+
+    private TableCell<Sales_Invoice_data_model, String> createAlignedCell(Pos alignment) {
+        return new TableCell<Sales_Invoice_data_model, String>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty ? null : item);
+                setAlignment(alignment);
+            }
+        };
     }
 
     void loadcombo_data() {
