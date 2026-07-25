@@ -1,0 +1,8 @@
+# Replace the hostname with the DNS name assigned on the private POS network.
+# `tls internal` uses Caddy's local CA; install that CA certificate on each
+# managed Android tablet before using the production build.
+pos-api.dcaa.local {
+    tls internal
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000
+}

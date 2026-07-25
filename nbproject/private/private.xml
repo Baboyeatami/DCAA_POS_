@@ -3,18 +3,11 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-<<<<<<< HEAD
             <file>file:/Users/freshliannes.rosal/Documents/GitHub/DCAA_POS_/src/dcaa_pos_/DBConnection.java</file>
+            <file>file:/Users/freshliannes.rosal/Documents/GitHub/DCAA_POS_/src/dcaa_pos_/Inventory_Controller.java</file>
+            <file>file:/Users/freshliannes.rosal/Documents/GitHub/DCAA_POS_/src/dcaa_pos_/Sales_InvoiceController.java</file>
             <file>file:/Users/freshliannes.rosal/Documents/GitHub/DCAA_POS_/src/dcaa_pos_/Student_CreditController.java</file>
-=======
-            <file>file:/C:/Users/Jamie/Documents/NetBeansProjects/DCAA_POS_/src/dcaa_pos_/Credit_ReportController.java</file>
-            <file>file:/C:/Users/Jamie/Documents/NetBeansProjects/DCAA_POS_/src/dcaa_pos_/BatchPostingDataModel.java</file>
-            <file>file:/C:/Users/Jamie/Documents/NetBeansProjects/DCAA_POS_/src/dcaa_pos_/Sales_InvoiceController.java</file>
-            <file>file:/C:/Users/Jamie/Documents/NetBeansProjects/DCAA_POS_/src/dcaa_pos_/MainController.java</file>
-            <file>file:/C:/Users/Jamie/Documents/NetBeansProjects/DCAA_POS_/src/dcaa_pos_/Student_CreditController.java</file>
-            <file>file:/C:/Users/Jamie/Documents/NetBeansProjects/DCAA_POS_/src/dcaa_pos_/Student_dataModel.java</file>
-            <file>file:/C:/Users/Jamie/Documents/NetBeansProjects/DCAA_POS_/src/dcaa_pos_/BatchPostingCredit_Controller.java</file>
->>>>>>> 2f234d6887f5a681f50fbea14d7188f9762634ef
+            <file>file:/Users/freshliannes.rosal/Documents/GitHub/DCAA_POS_/src/dcaa_pos_/Inventory_.fxml</file>
         </group>
     </open-files>
 </project-private>

@@ -1,0 +1,319 @@
+openapi: 3.1.0
+info:
+  title: DCAA Tablet POS API
+  version: 1.0.0
+servers:
+  - url: https://pos-api.dcaa.local
+paths:
+  /health:
+    get:
+      operationId: health
+      responses:
+        "200":
+          description: Database and API are available.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    const: ok
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+                deviceName:
+                  type: string
+      responses:
+        "201":
+          description: Cashier shift session.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Session"
+        "401":
+          $ref: "#/components/responses/Error"
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Session revoked.
+  /api/v1/auth/manager-override:
+    post:
+      operationId: createManagerOverride
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "201":
+          description: Two-minute, one-sale decimal-quantity override.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ManagerOverride"
+        "403":
+          $ref: "#/components/responses/Error"
+  /api/v1/catalog/shortcuts:
+    get:
+      operationId: listShortcuts
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Four legacy-compatible groups of configured shortcuts.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [categories]
+                properties:
+                  categories:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ShortcutCategory"
+  /api/v1/items:
+    get:
+      operationId: searchItems
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: query
+          schema:
+            type: string
+        - in: query
+          name: barcode
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Up to 50 items matching name or exact barcode.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Item"
+  /api/v1/register/status:
+    get:
+      operationId: getRegisterStatus
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Next receipt preview and current cashier daily sales.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegisterStatus"
+  /api/v1/sales:
+    post:
+      operationId: createCashSale
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaleRequest"
+      responses:
+        "201":
+          description: New or idempotently recovered sale.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaleReceipt"
+        "422":
+          $ref: "#/components/responses/Error"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  responses:
+    Error:
+      description: Standard API error.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    Error:
+      type: object
+      required: [code, message, retryable]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        retryable:
+          type: boolean
+        fieldErrors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    User:
+      type: object
+      required: [id, username, displayName, role]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        displayName:
+          type: string
+        role:
+          enum: [CASHIER, MANAGER, ADMIN]
+    Session:
+      type: object
+      required: [token, expiresInSeconds, sessionId, user]
+      properties:
+        token:
+          type: string
+        expiresInSeconds:
+          type: integer
+        sessionId:
+          type: integer
+        user:
+          $ref: "#/components/schemas/User"
+    Item:
+      type: object
+      required: [id, name, description, price]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+        barcode:
+          type: [string, "null"]
+        categoryId:
+          type: [string, "null"]
+    ShortcutCategory:
+      type: object
+      required: [id, name, shortcuts]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        shortcuts:
+          type: array
+          items:
+            type: object
+            required: [slot, item]
+            properties:
+              slot:
+                type: integer
+              item:
+                $ref: "#/components/schemas/Item"
+    RegisterStatus:
+      type: object
+      required: [nextReceiptNumber, todaySales, businessDate]
+      properties:
+        nextReceiptNumber:
+          type: string
+          pattern: '^\d{10}$'
+        todaySales:
+          type: string
+        businessDate:
+          type: string
+          format: date
+    ManagerOverride:
+      type: object
+      required: [token, expiresInSeconds, overrideId, manager]
+      properties:
+        token:
+          type: string
+        expiresInSeconds:
+          type: integer
+        overrideId:
+          type: integer
+        manager:
+          type: object
+          required: [id, displayName]
+          properties:
+            id:
+              type: integer
+            displayName:
+              type: string
+    SaleRequest:
+      type: object
+      required: [clientTransactionId, lines, cashTendered]
+      properties:
+        clientTransactionId:
+          type: string
+          format: uuid
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            required: [itemId, quantity]
+            properties:
+              itemId:
+                type: string
+              quantity:
+                type: string
+                pattern: '^\d+(?:\.\d{1,3})?$'
+        cashTendered:
+          type: string
+          pattern: '^\d+(?:\.\d{1,2})?$'
+        managerOverrideToken:
+          type: string
+    SaleReceipt:
+      type: object
+      required: [saleId, receiptNumber, total, cashTendered, change, createdAt]
+      properties:
+        saleId:
+          type: integer
+        receiptNumber:
+          type: string
+          pattern: '^\d{10}$'
+        total:
+          type: string
+        cashTendered:
+          type: string
+        change:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
