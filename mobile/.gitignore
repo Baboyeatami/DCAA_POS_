@@ -42,5 +42,7 @@ example
 /ios
 /android
 
-# locally built install packages
-/artifacts/
+# Keep local install packages out of Git except for the tablet release shared
+# with this implementation branch.
+/artifacts/*
+!/artifacts/DCAA-POS-tablet-v1.1.0.apk
