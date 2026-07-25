@@ -5,7 +5,6 @@
  */
 package dcaa_pos_;
 
-import com.sun.applet2.preloader.event.UserDeclinedEvent;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -17,6 +16,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javafx.collections.FXCollections;
@@ -727,13 +728,20 @@ public class POS_MainController implements Initializable {
             // System.out.println("Cash Validity:" + CashValidity);
             if (cash >= Total) {
                 double change = cash - Total;
-                Compute_Invoice(Selected_Item);
+                String completedReceipt = Compute_Invoice(Selected_Item, "CASH", cash);
+                if (completedReceipt == null) {
+                    Alert alert = new Alert(Alert.AlertType.ERROR);
+                    alert.setTitle("Transaction Status");
+                    alert.setHeaderText("Transaction Failed");
+                    alert.setContentText("The sale was not saved. Please try again.");
+                    alert.showAndWait();
+                    return;
+                }
 
                 DecimalFormat d = new DecimalFormat(("#,###.00"));
 
                 Change.setText("Change: " + d.format(change));
-                OrNumber++;
-                OR_Number.setText("Official Receipt No." + String.format("%010d", OrNumber));
+                LOAD_OR_Number();
 
                 Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
                 alert.setTitle("Transaction Status");
@@ -784,51 +792,123 @@ public class POS_MainController implements Initializable {
 
     }
 
-    void Compute_Invoice(ArrayList<Selected_Item> Items) {
+    String Compute_Invoice(ArrayList<Selected_Item> Items, String paymentMethod, double cashTendered) {
         DBConnection.init();
         Connection c = DBConnection.getConnection();
-        PreparedStatement ps;
-        ResultSet rs;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
         String timeStamp = new SimpleDateFormat("yyyy/MM/dd HH:mm:ss").format(Calendar.getInstance().getTime());
+        String receiptNumber = null;
 
-        for (int i = 0; i < Selected_Item.size(); i++) {
-            try {
-                ps = c.prepareStatement("Insert into dcaa_pos.invoice (Item_name, quantity, price, subTotal, OR_, user_id, date, StudentID, Items_idItems) values ('" + Selected_Item.get(i).getItemID() + "','" + Selected_Item.get(i).getQuantity() + "','" + Selected_Item.get(i).getPrice() + "','" + Selected_Item.get(i).getSub_Total() + "','" + String.format("%010d", OrNumber) + "','" + UserID + "','" + timeStamp + "','" + Student_Id.getText() + "','" + Selected_Item.get(i).getItemID() + "') ");
-                if (!ps.execute()) {
-                    System.out.println("Invoice Logged");
-                }
-            } catch (SQLException ex) {
-                Logger.getLogger(POS_MainController.class.getName()).log(Level.SEVERE, null, ex);
+        try {
+            c.setAutoCommit(false);
+
+            ps = c.prepareStatement("SELECT next_value FROM dcaa_pos.pos_receipt_sequence WHERE id=1 FOR UPDATE");
+            rs = ps.executeQuery();
+            if (!rs.next()) {
+                throw new SQLException("POS receipt sequence is not initialized.");
+            }
+            long nextReceipt = rs.getLong("next_value");
+            receiptNumber = String.format("%010d", nextReceipt);
+            rs.close();
+            ps.close();
+
+            ps = c.prepareStatement("UPDATE dcaa_pos.pos_receipt_sequence SET next_value=next_value+1 WHERE id=1");
+            ps.executeUpdate();
+            ps.close();
+
+            double transactionTotal = 0.0;
+            for (int i = 0; i < Items.size(); i++) {
+                transactionTotal += Items.get(i).getQuantity() * Items.get(i).getPrice();
+            }
+            double changeAmount = Math.max(cashTendered - transactionTotal, 0.0);
+
+            ps = c.prepareStatement(
+                    "INSERT INTO dcaa_pos.pos_sales "
+                    + "(receipt_number, client_transaction_id, cashier_user_id, payment_method, total, cash_tendered, change_amount) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    Statement.RETURN_GENERATED_KEYS);
+            ps.setString(1, receiptNumber);
+            ps.setString(2, UUID.randomUUID().toString());
+            ps.setString(3, UserID);
+            ps.setString(4, paymentMethod);
+            ps.setDouble(5, transactionTotal);
+            ps.setDouble(6, cashTendered);
+            ps.setDouble(7, changeAmount);
+            ps.executeUpdate();
+
+            rs = ps.getGeneratedKeys();
+            if (!rs.next()) {
+                throw new SQLException("The POS sale header did not return an ID.");
+            }
+            long saleId = rs.getLong(1);
+            rs.close();
+            ps.close();
+
+            ps = c.prepareStatement(
+                    "INSERT INTO dcaa_pos.invoice "
+                    + "(Item_name, quantity, price, subTotal, OR_, user_id, date, StudentID, Items_idItems, sale_id) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            for (int i = 0; i < Items.size(); i++) {
+                Selected_Item line = Items.get(i);
+                double lineSubtotal = line.getQuantity() * line.getPrice();
+                ps.setString(1, line.getItemID());
+                ps.setDouble(2, line.getQuantity());
+                ps.setDouble(3, line.getPrice());
+                ps.setDouble(4, lineSubtotal);
+                ps.setString(5, receiptNumber);
+                ps.setString(6, UserID);
+                ps.setString(7, timeStamp);
+                ps.setString(8, Student_Id.getText());
+                ps.setString(9, line.getItemID());
+                ps.setLong(10, saleId);
+                ps.addBatch();
+            }
+            ps.executeBatch();
+            ps.close();
+
+            if ("STUDENT_CREDIT".equals(paymentMethod) && !Student_Id.getText().equals("")) {
+                ps = c.prepareStatement(
+                        "INSERT INTO dcaa_pos.credit_history "
+                        + "(NFC_Card_No, StudentID, Credit, createtime, userID, Transaction_type, OR_) "
+                        + "VALUES (?, ?, ?, ?, ?, 'debit', ?)");
+                ps.setString(1, NFC_no);
+                ps.setString(2, StudentID);
+                ps.setDouble(3, transactionTotal);
+                ps.setString(4, timeStamp);
+                ps.setString(5, UserID);
+                ps.setString(6, receiptNumber);
+                ps.executeUpdate();
+                ps.close();
             }
 
-        }
-        Selected_Item.clear();
-
-        if (!Student_Id.getText().equals("")) {
+            c.commit();
+            Items.clear();
+            NFC_no = "";
+            StudentID = "";
+            Compute_Collection(UserID);
+            return receiptNumber;
+        } catch (SQLException ex) {
             try {
-
-                ps = c.prepareStatement("SELECT OR_,sum(subTotal),date from invoice where StudentID='" + Student_Id.getText() + "' and OR_='" + String.format("%010d", OrNumber) + "'");
-                rs = ps.executeQuery();
-
-                if (rs.next()) {
-
-                    ps = c.prepareStatement("Insert into credit_history (NFC_Card_No,StudentID, Credit, createtime, userID, Transaction_type, OR_)values ('" + NFC_no + "','" + StudentID + "','" + rs.getString(2) + "','" + rs.getString("date") + "','" + 1 + "','debit','" + rs.getString("OR_") + "') ");
-                    if (!ps.execute()) {
-                        System.out.println("debit transaction logged");
-                    }
-
-                }
-
-                NFC_no = "";
-                StudentID = "";
-
-            } catch (SQLException ex) {
-                Logger.getLogger(POS_MainController.class.getName()).log(Level.SEVERE, null, ex);
+                c.rollback();
+            } catch (SQLException rollbackException) {
+                Logger.getLogger(POS_MainController.class.getName()).log(Level.SEVERE, null, rollbackException);
             }
-
+            Logger.getLogger(POS_MainController.class.getName()).log(Level.SEVERE, null, ex);
+            return null;
+        } finally {
+            try {
+                if (rs != null) {
+                    rs.close();
+                }
+                if (ps != null) {
+                    ps.close();
+                }
+                c.setAutoCommit(true);
+            } catch (SQLException closeException) {
+                Logger.getLogger(POS_MainController.class.getName()).log(Level.SEVERE, null, closeException);
+            }
         }
-
-        Compute_Collection(UserID);
 
     }
     private int OrNumber = 0;
@@ -840,10 +920,10 @@ public class POS_MainController implements Initializable {
             Connection c = DBConnection.getConnection();
             PreparedStatement ps;
             ResultSet rs;
-            ps = c.prepareStatement("SELECT OR_ from invoice order by idInvoice desc limit 1");
+            ps = c.prepareStatement("SELECT next_value FROM dcaa_pos.pos_receipt_sequence WHERE id=1");
             rs = ps.executeQuery();
-            while (rs.next()) {
-                OrNumber = rs.getInt(1) + 1;
+            if (rs.next()) {
+                OrNumber = rs.getInt("next_value");
             }
             OR_Number.setText("Official Receipt No." + String.format("%010d", OrNumber));
             System.out.println("OR Number " + OrNumber);
@@ -1601,13 +1681,20 @@ public class POS_MainController implements Initializable {
 
         if (Current >= Total) {
 
-            Compute_Invoice(Selected_Item);
+            String completedReceipt = Compute_Invoice(Selected_Item, "STUDENT_CREDIT", Total);
+            if (completedReceipt == null) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Transaction Status");
+                alert.setHeaderText("Transaction Failed");
+                alert.setContentText("The student credit sale was not saved. Please try again.");
+                alert.showAndWait();
+                return;
+            }
 
             DecimalFormat d = new DecimalFormat(("#,###.00"));
 
             // Change.setText("Change: " + d.format(change));
-            OrNumber++;
-            OR_Number.setText("Official Receipt No." + String.format("%010d", OrNumber));
+            LOAD_OR_Number();
 
             Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
             alert.setTitle("Transaction Status");
